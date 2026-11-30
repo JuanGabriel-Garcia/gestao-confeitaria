@@ -1,6 +1,8 @@
 import { Check, Pencil, Plus, Ruler, Trash2, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useConfirmar } from '../components/Confirmacao';
+import { BotaoLimpar } from '../components/Rascunho';
+import { useRascunho } from '../hooks/useRascunho';
 import { Alerta, Cabecalho, Carregando } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
 import { api } from '../lib/api';
@@ -52,7 +54,10 @@ function CamposMedida({ valor, onChange, autoFocus, form }: { valor: Rascunho; o
 
 export function MedidasPage() {
   const { dados, setDados, erro, carregando } = useCarregar(api.medidas.listar);
-  const [novo, setNovo] = useState<Rascunho>(vazio);
+  // A linha de nova medida fica guardada no navegador ao trocar de tela
+  const { valor: novoSalvo, setValor: setNovoSalvo, alterado: novoAlterado, descartar: limparNovo } = useRascunho<Rascunho>('medida:nova', vazio);
+  const novo = novoSalvo ?? vazio;
+  const setNovo = (r: Rascunho) => setNovoSalvo(r);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [edicao, setEdicao] = useState<Rascunho>(vazio);
   const [erroAcao, setErroAcao] = useState<string | null>(null);
@@ -70,6 +75,7 @@ export function MedidasPage() {
       const medida = await api.medidas.criar(dadosMedida);
       setDados((atual) => ordenar([...(atual ?? []), medida]));
       setNovo({ ...vazio, unidade: novo.unidade });
+      document.querySelector<HTMLInputElement>('input[form="form-nova-medida"]')?.focus();
     } catch (e) {
       setErroAcao((e as Error).message);
     }
@@ -152,7 +158,7 @@ export function MedidasPage() {
                     <CamposMedida valor={edicao} onChange={setEdicao} autoFocus />
                     <td className="num">{medida.usado_em}</td>
                     <td className="acoes">
-                      <button type="button" className="btn-icone sucesso" title="Salvar" onClick={() => salvarEdicao(medida.id)}>
+                      <button type="button" className="btn-icone sucesso" title="Salvar" data-navegavel onClick={() => salvarEdicao(medida.id)}>
                         <Check size={16} />
                       </button>
                       <button type="button" className="btn-icone" title="Cancelar" onClick={() => setEditandoId(null)}>
@@ -200,9 +206,12 @@ export function MedidasPage() {
               <tr>
                 <CamposMedida valor={novo} onChange={setNovo} form="form-nova-medida" />
                 <td colSpan={2} className="acoes">
-                  <button type="submit" className="btn btn-primario" form="form-nova-medida">
-                    <Plus size={18} /> Adicionar
-                  </button>
+                  <div className="acoes-linha">
+                    <BotaoLimpar soIcone onLimpar={limparNovo} desabilitado={!novoAlterado} />
+                    <button type="submit" className="btn btn-primario" form="form-nova-medida">
+                      <Plus size={18} /> Adicionar
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tfoot>

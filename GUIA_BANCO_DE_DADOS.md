@@ -149,8 +149,8 @@ O arquivo [server/db/schema.sql](server/db/schema.sql) contém a estrutura compl
 | ---------------------- | ------------------------------------------------------------------------------ |
 | `medidas`              | Medidas personalizadas (caixa, lata, xícara...) e quanto cada uma equivale.     |
 | `ingredientes`         | Nome, unidade (g, kg, ml, l, un), quantidade padrão e preço pago por ela.       |
-| `receitas`             | Nome, categoria (bolacha, bolo, docinho), modo de preparo, rendimento, margem. |
-| `receita_ingredientes` | Quais ingredientes cada receita usa e em que quantidade.                       |
+| `receitas`             | Nome, categoria (bolacha, bolo, docinho ou **preparo**), modo de preparo, rendimento, margem. Preparos são massas, recheios etc.; o rendimento deles é em g, ml ou un. |
+| `receita_ingredientes` | Quais ingredientes **ou preparos** cada receita usa e em que quantidade.       |
 | `gastos_gerais`        | Água, luz, gás etc. Valor fixo (R$) por receita ou percentual (%).             |
 | `configuracoes`        | Margem de lucro padrão (começa em 30%).                                        |
 

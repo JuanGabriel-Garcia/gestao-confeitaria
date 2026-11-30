@@ -1,6 +1,8 @@
 import { Check, Pencil, Percent, Plus, Save, Trash2, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useConfirmar } from '../components/Confirmacao';
+import { BotaoLimpar } from '../components/Rascunho';
+import { useRascunho } from '../hooks/useRascunho';
 import { Alerta, Cabecalho, Campo, Carregando } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
 import { api } from '../lib/api';
@@ -29,7 +31,10 @@ export function CustosPage() {
 
   const [margem, setMargem] = useState('');
   const [msgMargem, setMsgMargem] = useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(null);
-  const [novo, setNovo] = useState<Rascunho>(vazio);
+  // A linha de novo gasto fica guardada no navegador ao trocar de tela
+  const { valor: novoSalvo, setValor: setNovoSalvo, alterado: novoAlterado, descartar: limparNovo } = useRascunho<Rascunho>('gasto:novo', vazio);
+  const novo = novoSalvo ?? vazio;
+  const setNovo = (r: Rascunho) => setNovoSalvo(r);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [edicao, setEdicao] = useState<Rascunho>(vazio);
   const [erroGasto, setErroGasto] = useState<string | null>(null);
@@ -65,6 +70,7 @@ export function CustosPage() {
       const gasto = await api.gastos.criar({ nome: novo.nome.trim(), tipo: novo.tipo, valor: lerDecimal(novo.valor), ativo: true });
       atualizarGastos((g) => [...g, gasto].sort((a, b) => a.nome.localeCompare(b.nome)));
       setNovo(vazio);
+      document.querySelector<HTMLInputElement>('input[aria-label="Nome do novo gasto"]')?.focus();
     } catch (e) {
       setErroGasto((e as Error).message);
     }
@@ -196,7 +202,7 @@ export function CustosPage() {
                       </td>
                       <td />
                       <td className="acoes">
-                        <button type="button" className="btn-icone sucesso" title="Salvar" onClick={() => salvarEdicao(gasto)}>
+                        <button type="button" className="btn-icone sucesso" title="Salvar" data-navegavel onClick={() => salvarEdicao(gasto)}>
                           <Check size={16} />
                         </button>
                         <button type="button" className="btn-icone" title="Cancelar" onClick={() => setEditandoId(null)}>
@@ -260,6 +266,7 @@ export function CustosPage() {
               onChange={(e) => setNovo({ ...novo, valor: e.target.value })}
               aria-label="Valor do novo gasto"
             />
+            <BotaoLimpar soIcone onLimpar={limparNovo} desabilitado={!novoAlterado} />
             <button type="submit" className="btn btn-primario">
               <Plus size={18} /> Adicionar
             </button>

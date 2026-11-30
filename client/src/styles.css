@@ -157,6 +157,19 @@ code {
   color: var(--rosa-700);
 }
 
+/* Item selecionado pelo teclado: sublinhado abaixo do texto (o contorno invadia o item vizinho) */
+.nav-link:focus-visible {
+  outline: none;
+  color: var(--rosa-700);
+}
+
+.nav-link:focus-visible span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--rosa-700);
+}
+
 .conteudo {
   padding: 32px 40px 64px;
   max-width: 1280px;
@@ -610,6 +623,11 @@ textarea {
   color: #6d28d9;
 }
 
+.badge-preparo {
+  background: #dcfce7;
+  color: #166534;
+}
+
 /* ---------- Alertas e estados ---------- */
 .alerta {
   display: flex;
@@ -836,7 +854,7 @@ textarea {
 
 .linha-adicionar {
   display: grid;
-  grid-template-columns: 1fr 170px 130px auto;
+  grid-template-columns: 1fr 170px 130px auto auto;
   gap: 8px;
   padding: 16px;
   border-top: 1px solid var(--borda);
@@ -1062,4 +1080,55 @@ textarea {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
   }
+}
+
+/* ---------- Lista simples (ex.: receitas que usam um preparo) ---------- */
+.lista-simples {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 6px;
+}
+
+/* ---------- Rascunhos (campos guardados ao trocar de tela) ---------- */
+.aviso-rascunho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.acoes-empilhadas {
+  display: grid;
+  gap: 8px;
+}
+
+.acoes-linha {
+  display: inline-flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ---------- Foco de teclado em botões e links ---------- */
+.btn:focus-visible,
+.btn-icone:focus-visible,
+.btn-link:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--rosa-700);
+  outline-offset: 2px;
 }

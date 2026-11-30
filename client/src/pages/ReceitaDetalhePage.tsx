@@ -2,12 +2,14 @@ import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ResumoPreco } from '../components/ResumoPreco';
+import { ResumoPreparo } from '../components/ResumoPreparo';
 import { useConfirmar } from '../components/Confirmacao';
 import { Alerta, BadgeCategoria, Cabecalho, Carregando } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
 import { api, carregarDadosDePreco } from '../lib/api';
 import { formatarMoeda, formatarNumero } from '../lib/formato';
-import { custoItem, precificarReceita } from '../lib/precificacao';
+import { custoItem, origemDoItem, precificarReceita } from '../lib/precificacao';
+import type { Unidade } from '../lib/types';
 import { formatarQuantidade } from '../lib/unidades';
 
 export function ReceitaDetalhePage() {
@@ -21,39 +23,38 @@ export function ReceitaDetalhePage() {
     return { receita, ...base };
   }, [id]);
 
-  const calculo = useMemo(() => {
+  const preco = useMemo(() => {
     if (!dados) return null;
-    const porId = new Map(dados.ingredientes.map((i) => [i.id, i]));
-    return {
-      porId,
-      preco: precificarReceita(dados.receita, porId, dados.gastos, dados.configuracoes.margem_lucro, dados.medidas),
-    };
+    return precificarReceita(dados.receita, dados.catalogo, dados.gastos, dados.configuracoes.margem_lucro);
   }, [dados]);
 
+  if (carregando && !dados) return <Carregando />;
+  if (erro || !dados || !preco) return <Alerta>{erro ?? 'Receita não encontrada.'}</Alerta>;
+
+  const { receita, catalogo, medidas } = dados;
+  const preparo = receita.categoria === 'preparo';
+  const caminhoBase = preparo ? '/preparos' : '/receitas';
+  // Receitas que usam este preparo
+  const usadoEm = preparo ? dados.receitas.filter((r) => r.itens.some((i) => i.preparo_id === receita.id)) : [];
+
   async function excluir() {
-    if (!dados) return;
     const ok = await confirmar({
-      titulo: 'Excluir receita?',
+      titulo: preparo ? 'Excluir preparo?' : 'Excluir receita?',
       mensagem: (
         <>
-          A receita <strong>{dados.receita.nome}</strong> e a lista de ingredientes dela serão removidas. Esta ação não
-          pode ser desfeita.
+          {preparo ? 'O preparo' : 'A receita'} <strong>{receita.nome}</strong> e a lista de ingredientes{' '}
+          {preparo ? 'dele serão removidos' : 'dela serão removidas'}. Esta ação não pode ser desfeita.
         </>
       ),
     });
     if (!ok) return;
     try {
-      await api.receitas.excluir(dados.receita.id);
-      navigate('/receitas');
+      await api.receitas.excluir(receita.id);
+      navigate(caminhoBase);
     } catch (e) {
       setErroAcao((e as Error).message);
     }
   }
-
-  if (carregando && !dados) return <Carregando />;
-  if (erro || !dados || !calculo) return <Alerta>{erro ?? 'Receita não encontrada.'}</Alerta>;
-
-  const { receita } = dados;
 
   return (
     <>
@@ -68,10 +69,10 @@ export function ReceitaDetalhePage() {
         }
         acoes={
           <>
-            <Link to="/receitas" className="btn btn-secundario">
+            <Link to={caminhoBase} className="btn btn-secundario">
               <ArrowLeft size={18} /> Voltar
             </Link>
-            <Link to={`/receitas/${receita.id}/editar`} className="btn btn-secundario">
+            <Link to={`${caminhoBase}/${receita.id}/editar`} className="btn btn-secundario">
               <Pencil size={18} /> Editar
             </Link>
             <button className="btn btn-perigo" onClick={excluir}>
@@ -85,39 +86,63 @@ export function ReceitaDetalhePage() {
       <div className="layout-receita">
         <div className="coluna">
           <div className="card sem-padding">
-            <h2 className="card-titulo">Ingredientes</h2>
+            <h2 className="card-titulo">{preparo ? 'Ingredientes' : 'Ingredientes e preparos'}</h2>
             <div className="tabela-container">
               <table className="tabela">
                 <thead>
                   <tr>
-                    <th>Ingrediente</th>
+                    <th>Item</th>
                     <th className="num">Quantidade</th>
                     <th className="num">Custo</th>
                   </tr>
                 </thead>
                 <tbody>
                   {receita.itens.map((item) => {
-                    const ing = calculo.porId.get(item.ingrediente_id);
+                    const origem = origemDoItem(item, catalogo);
                     return (
                       <tr key={item.id}>
-                        <td className="forte">{ing?.nome ?? 'Ingrediente removido'}</td>
-                        <td className="num">{formatarQuantidade(item.quantidade, item, dados.medidas)}</td>
-                        <td className="num">
-                          {ing ? formatarMoeda(custoItem(ing, item.quantidade, item, dados.medidas)) : '-'}
+                        <td className="forte">
+                          {item.preparo_id !== null ? (
+                            <span className="linha-meta">
+                              <Link to={`/preparos/${item.preparo_id}`}>{origem?.nome ?? 'Preparo removido'}</Link>
+                              <BadgeCategoria categoria="preparo" />
+                            </span>
+                          ) : (
+                            (origem?.nome ?? 'Ingrediente removido')
+                          )}
                         </td>
+                        <td className="num">{formatarQuantidade(item.quantidade, item, medidas)}</td>
+                        <td className="num">{origem ? formatarMoeda(custoItem(origem, item.quantidade, item, medidas)) : '-'}</td>
                       </tr>
                     );
                   })}
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={2}>Total dos ingredientes</td>
-                    <td className="num">{formatarMoeda(calculo.preco.custoIngredientes)}</td>
+                    <td colSpan={2}>{preparo ? 'Total dos ingredientes' : 'Total dos ingredientes e preparos'}</td>
+                    <td className="num">{formatarMoeda(preco.custoIngredientes)}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
           </div>
+
+          {preparo && (
+            <div className="card">
+              <h2>Usado nas receitas</h2>
+              {usadoEm.length > 0 ? (
+                <ul className="lista-simples">
+                  {usadoEm.map((r) => (
+                    <li key={r.id}>
+                      <Link to={`/receitas/${r.id}`}>{r.nome}</Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">Este preparo ainda não é usado em nenhuma receita.</p>
+              )}
+            </div>
+          )}
 
           <div className="card">
             <h2>Modo de preparo</h2>
@@ -130,7 +155,15 @@ export function ReceitaDetalhePage() {
         </div>
 
         <aside className="coluna-lateral">
-          <ResumoPreco preco={calculo.preco} rendimento={receita.rendimento} unidadeRendimento={receita.unidade_rendimento} />
+          {preparo ? (
+            <ResumoPreparo
+              custo={preco.custoIngredientes}
+              rendimento={receita.rendimento}
+              unidade={receita.unidade_rendimento as Unidade}
+            />
+          ) : (
+            <ResumoPreco preco={preco} rendimento={receita.rendimento} unidadeRendimento={receita.unidade_rendimento} />
+          )}
         </aside>
       </div>
     </>

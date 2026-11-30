@@ -3,11 +3,11 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alerta, BadgeCategoria, Cabecalho, Carregando, EstadoVazio } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
-import { api, carregarDadosDePreco } from '../lib/api';
+import { carregarDadosDePreco } from '../lib/api';
 import { formatarMoeda, formatarNumero } from '../lib/formato';
 import { precificarReceita } from '../lib/precificacao';
 import type { Categoria } from '../lib/types';
-import { CATEGORIAS } from '../lib/unidades';
+import { CATEGORIAS, CATEGORIAS_VENDA } from '../lib/unidades';
 
 type Filtro = Categoria | 'todas';
 
@@ -16,18 +16,17 @@ export function ReceitasPage() {
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [busca, setBusca] = useState('');
 
-  const { dados, erro, carregando } = useCarregar(async () => {
-    const [receitas, base] = await Promise.all([api.receitas.listar(), carregarDadosDePreco()]);
-    return { receitas, ...base };
-  });
+  const { dados, erro, carregando } = useCarregar(carregarDadosDePreco);
 
+  // Preparos (massas, recheios) têm a própria página
   const linhas = useMemo(() => {
     if (!dados) return [];
-    const porId = new Map(dados.ingredientes.map((i) => [i.id, i]));
-    return dados.receitas.map((receita) => ({
-      receita,
-      preco: precificarReceita(receita, porId, dados.gastos, dados.configuracoes.margem_lucro, dados.medidas),
-    }));
+    return dados.receitas
+      .filter((receita) => receita.categoria !== 'preparo')
+      .map((receita) => ({
+        receita,
+        preco: precificarReceita(receita, dados.catalogo, dados.gastos, dados.configuracoes.margem_lucro),
+      }));
   }, [dados]);
 
   const filtradas = linhas.filter(
@@ -87,7 +86,7 @@ export function ReceitasPage() {
         <div className="card sem-padding">
           <div className="barra-ferramentas">
             <div className="abas">
-              {(['todas', 'bolacha', 'bolo', 'docinho'] as Filtro[]).map((c) => (
+              {(['todas', ...CATEGORIAS_VENDA] as Filtro[]).map((c) => (
                 <button key={c} className={`aba ${filtro === c ? 'ativa' : ''}`} onClick={() => setFiltro(c)}>
                   {c === 'todas' ? 'Todas' : CATEGORIAS[c].plural}
                   <span className="contador">{contagem(c)}</span>

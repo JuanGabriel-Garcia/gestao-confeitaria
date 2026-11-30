@@ -50,6 +50,21 @@ CREATE TABLE IF NOT EXISTS receita_ingredientes (
 ALTER TABLE ingredientes         ADD COLUMN IF NOT EXISTS medida_id INTEGER REFERENCES medidas(id) ON DELETE RESTRICT;
 ALTER TABLE receita_ingredientes ADD COLUMN IF NOT EXISTS medida_id INTEGER REFERENCES medidas(id) ON DELETE RESTRICT;
 
+-- Preparos (massas, recheios, coberturas...): receitas com categoria 'preparo'.
+--   * "rendimento" + "unidade_rendimento" (g, kg, ml, l ou un) dizem quanto o preparo rende
+--   * não têm margem de lucro nem gastos gerais: entram pelo custo nas receitas finais
+-- Uma linha de receita usa OU um ingrediente OU um preparo (preparo_id).
+ALTER TABLE receitas DROP CONSTRAINT IF EXISTS receitas_categoria_check;
+ALTER TABLE receitas ADD CONSTRAINT receitas_categoria_check
+  CHECK (categoria IN ('bolacha', 'bolo', 'docinho', 'preparo'));
+
+ALTER TABLE receita_ingredientes ADD COLUMN IF NOT EXISTS preparo_id INTEGER REFERENCES receitas(id) ON DELETE RESTRICT;
+ALTER TABLE receita_ingredientes ALTER COLUMN ingrediente_id DROP NOT NULL;
+ALTER TABLE receita_ingredientes DROP CONSTRAINT IF EXISTS receita_ingredientes_origem_check;
+ALTER TABLE receita_ingredientes ADD CONSTRAINT receita_ingredientes_origem_check
+  CHECK ((ingrediente_id IS NULL) <> (preparo_id IS NULL));
+
+CREATE INDEX IF NOT EXISTS idx_receita_ingredientes_preparo     ON receita_ingredientes(preparo_id);
 CREATE INDEX IF NOT EXISTS idx_receita_ingredientes_receita     ON receita_ingredientes(receita_id);
 CREATE INDEX IF NOT EXISTS idx_receita_ingredientes_ingrediente ON receita_ingredientes(ingrediente_id);
 

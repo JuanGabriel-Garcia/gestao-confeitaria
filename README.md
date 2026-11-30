@@ -1,11 +1,12 @@
 # Confeitaria · Gestão e Precificação
 
-Sistema web para precificar receitas de bolachas, bolos e docinhos, garantindo uma margem de lucro sobre o custo.
+Sistema web para precificar receitas de bolachas, bolos e docinhos (incluindo massas e recheios feitos em fornadas), garantindo uma margem de lucro sobre o custo.
 
 ## Como funciona o preço
 
 ```
 custo dos ingredientes = soma de (quantidade usada ÷ quantidade padrão × preço) de cada ingrediente
+                         + soma de (quantidade usada × custo por grama) de cada preparo
 gastos gerais          = valores fixos (R$) + percentuais (%) sobre o custo dos ingredientes
 custo total            = custo dos ingredientes + gastos gerais
 preço de venda         = custo total × (1 + margem)      → margem padrão de 30%
@@ -16,13 +17,32 @@ As unidades são convertidas automaticamente. Um ingrediente comprado em **kg** 
 Também é possível cadastrar **medidas próprias**, como Caixa (cx) = 240 ml ou Dúzia (dz) = 12 un, e usá-las nos ingredientes e nas receitas.
 Quando o preço de um ingrediente, um gasto geral ou a margem muda, **todas as receitas são recalculadas** na hora.
 
+### Preparos (massas, recheios, coberturas)
+
+A massa e o recheio costumam ser feitos em fornadas e usados aos poucos em vários pedidos. Por isso eles são cadastrados como **preparos**:
+
+```
+custo do preparo   = soma dos ingredientes de uma fornada
+custo por grama    = custo do preparo ÷ rendimento        → ex.: R$ 24,00 ÷ 1.200 g = R$ 0,02/g
+na receita final   = 500 g de massa × R$ 0,02 = R$ 10,00
+```
+
+- O rendimento é informado em **g, kg, ml, l ou un**. Se parte da fornada se perde, informe o rendimento que sobra de verdade.
+- Preparos **não têm margem nem gastos gerais**: eles entram pelo custo na receita final, e a margem é aplicada lá.
+- Um preparo usa só ingredientes, não outros preparos.
+- Se o preço de um ingrediente da massa muda, o custo da massa e de todos os bolos que a usam é recalculado.
+
 ## Funcionalidades
 
 - **Ingredientes:** listar, buscar, cadastrar, editar preço e medida, excluir (bloqueado se estiver em uso numa receita).
-- **Receitas:** listar por categoria, ver detalhes com custo de cada ingrediente, criar e editar com cálculo de preço em tempo real.
+- **Receitas:** listar por categoria, ver detalhes com custo de cada ingrediente e preparo, criar e editar com cálculo de preço em tempo real.
+- **Preparos:** massas, recheios e coberturas com rendimento e custo por grama, usados em parte nas receitas. Mostra em quais receitas cada preparo é usado; excluir é bloqueado se estiver em uso.
 - **Medidas:** cadastro de medidas personalizadas (caixa, lata, xícara...) com quanto cada uma equivale. Podem existir várias com o mesmo nome e tamanhos diferentes.
 - **Gastos gerais:** água, luz, gás etc., como valor fixo por receita ou percentual. Podem ser ativados e desativados.
 - **Margem de lucro:** padrão global (30%) editável, com opção de margem personalizada por receita.
+- **Uso só pelo teclado:** **Enter** passa para o próximo campo (Shift+Enter volta) em vez de salvar; numa lista, Enter abre a lista, as setas escolhem e Enter confirma e avança. **Setas ← / →** voltam e avançam um campo (num texto, quando o cursor está na ponta). O último passo é o botão de salvar: com ele em foco, Enter salva.
+- **Menu pelo teclado:** **↑ / ↓** percorrem o menu lateral e **Enter** abre a tela escolhida com o cursor já no primeiro campo. **Esc** (ou **←** no primeiro campo) volta para o menu.
+- **Rascunhos:** o que é digitado nos formulários fica guardado no navegador. Trocar de tela ou recarregar a página não apaga nada. Nas telas de cadastro há o botão **Limpar campos** (com confirmação), e na edição aparece um aviso de alterações não salvas com a opção de descartá-las.
 
 ## Tecnologias
 
@@ -148,7 +168,7 @@ Se algo der errado, veja a seção **Problemas comuns** do [GUIA_BANCO_DE_DADOS.
 | GET / POST             | `/api/ingredientes`          | Listar / criar ingrediente   |
 | GET / PUT / DELETE     | `/api/ingredientes/:id`      | Ver / editar / excluir       |
 | GET / POST             | `/api/receitas`              | Listar / criar receita       |
-| GET / PUT / DELETE     | `/api/receitas/:id`          | Ver / editar / excluir       |
+| GET / PUT / DELETE     | `/api/receitas/:id`          | Ver / editar / excluir (preparos são receitas com categoria `preparo`) |
 | GET / POST             | `/api/medidas`               | Listar / criar medida        |
 | PUT / DELETE           | `/api/medidas/:id`           | Editar / excluir medida      |
 | GET / POST             | `/api/gastos`                | Listar / criar gasto geral   |

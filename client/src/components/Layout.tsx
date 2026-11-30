@@ -1,7 +1,8 @@
-import { BookOpen, CakeSlice, Carrot, PlusCircle, Ruler, Settings2, Wheat } from 'lucide-react';
+import { BookOpen, CakeSlice, CookingPot, Carrot, PlusCircle, Ruler, Settings2, Wheat } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { api } from '../lib/api';
+import { ativarNavegacaoTeclado } from '../lib/navegacaoTeclado';
 
 const grupos = [
   {
@@ -9,6 +10,7 @@ const grupos = [
     links: [
       { to: '/receitas', rotulo: 'Listar receitas', icone: BookOpen, end: true },
       { to: '/receitas/nova', rotulo: 'Nova receita', icone: PlusCircle },
+      { to: '/preparos', rotulo: 'Preparos', icone: CookingPot },
     ],
   },
   {
@@ -27,6 +29,9 @@ const grupos = [
 
 export function Layout() {
   const [semBanco, setSemBanco] = useState(false);
+
+  // Enter e setas ←/→ passam de um campo para o outro em todos os formulários
+  useEffect(() => ativarNavegacaoTeclado(), []);
 
   useEffect(() => {
     api

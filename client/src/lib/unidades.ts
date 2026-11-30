@@ -106,4 +106,8 @@ export const CATEGORIAS: Record<Categoria, { nome: string; plural: string }> = {
   bolacha: { nome: 'Bolacha', plural: 'Bolachas' },
   bolo: { nome: 'Bolo', plural: 'Bolos' },
   docinho: { nome: 'Docinho', plural: 'Docinhos' },
+  preparo: { nome: 'Preparo', plural: 'Preparos' },
 };
+
+/** Categorias de produtos vendidos (preparos ficam de fora: são usados dentro das receitas). */
+export const CATEGORIAS_VENDA: Categoria[] = ['bolacha', 'bolo', 'docinho'];

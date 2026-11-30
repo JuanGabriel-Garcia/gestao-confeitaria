@@ -1,5 +1,6 @@
 export type Unidade = 'g' | 'kg' | 'ml' | 'l' | 'un';
-export type Categoria = 'bolacha' | 'bolo' | 'docinho';
+/** 'preparo' = massa, recheio, cobertura... usado dentro de outras receitas */
+export type Categoria = 'bolacha' | 'bolo' | 'docinho' | 'preparo';
 export type TipoGasto = 'fixo' | 'percentual';
 
 /** Medida personalizada, ex.: Caixa (cx) = 240 ml */
@@ -38,9 +39,11 @@ export interface Ingrediente {
 
 export type IngredienteInput = Pick<Ingrediente, 'nome' | 'unidade' | 'medida_id' | 'quantidade_padrao' | 'preco'>;
 
+/** Linha de uma receita: usa um ingrediente OU um preparo. */
 export interface ItemReceita {
   id?: number;
-  ingrediente_id: number;
+  ingrediente_id: number | null;
+  preparo_id: number | null;
   quantidade: number;
   unidade: Unidade;
   medida_id: number | null;
@@ -52,6 +55,7 @@ export interface Receita {
   categoria: Categoria;
   modo_preparo: string;
   rendimento: number;
+  /** Texto livre ("fatias"); no preparo é uma Unidade (g, ml...) */
   unidade_rendimento: string;
   /** null = usa a margem padrão das configurações */
   margem_lucro: number | null;

@@ -1,22 +1,30 @@
 import { ArrowLeft, Save } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AvisoRascunho, BotaoLimpar } from '../components/Rascunho';
 import { Alerta, Cabecalho, Campo, Carregando } from '../components/ui';
+import { apagarRascunho, useRascunho } from '../hooks/useRascunho';
 import { api, mapaMedidas } from '../lib/api';
 import { formatarMoedaPrecisa, lerDecimal, paraCampo } from '../lib/formato';
 import { custoPorUnidadeBase } from '../lib/precificacao';
 import type { Ingrediente, Medida } from '../lib/types';
 import { chaveUnidade, lerChaveUnidade, opcoesUnidade, unidadeBase } from '../lib/unidades';
 
+interface FormIngrediente {
+  nome: string;
+  /** 'g', 'kg', ... ou 'm<id>' para medida personalizada */
+  chave: string;
+  quantidade: string;
+  preco: string;
+}
+
+const FORM_VAZIO: FormIngrediente = { nome: '', chave: 'kg', quantidade: '1', preco: '' };
+
 export function IngredienteFormPage() {
   const { id } = useParams();
   const editando = id !== undefined;
   const navigate = useNavigate();
 
-  const [nome, setNome] = useState('');
-  const [chave, setChave] = useState('kg');
-  const [quantidade, setQuantidade] = useState('1');
-  const [preco, setPreco] = useState('');
   const [medidas, setMedidas] = useState<Medida[]>([]);
   const [original, setOriginal] = useState<Ingrediente | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -27,16 +35,35 @@ export function IngredienteFormPage() {
     Promise.all([api.medidas.listar(), editando ? api.ingredientes.obter(Number(id)) : Promise.resolve(null)])
       .then(([listaMedidas, ing]) => {
         setMedidas(listaMedidas);
-        if (!ing) return;
-        setOriginal(ing);
-        setNome(ing.nome);
-        setChave(chaveUnidade(ing));
-        setQuantidade(paraCampo(ing.quantidade_padrao));
-        setPreco(paraCampo(ing.preco));
+        if (ing) setOriginal(ing);
       })
       .catch((e: Error) => setErro(e.message))
       .finally(() => setCarregando(false));
   }, [editando, id]);
+
+  // Os campos ficam guardados no navegador: trocar de tela não apaga o que foi digitado
+  const chaveRascunho = editando ? `ingrediente:${id}` : 'ingrediente:novo';
+  const base = useMemo<FormIngrediente | null>(
+    () =>
+      !editando
+        ? FORM_VAZIO
+        : original
+          ? {
+              nome: original.nome,
+              chave: chaveUnidade(original),
+              quantidade: paraCampo(original.quantidade_padrao),
+              preco: paraCampo(original.preco),
+            }
+          : null,
+    [editando, original],
+  );
+  const rascunho = useRascunho<FormIngrediente>(chaveRascunho, base);
+  const { nome, chave, quantidade, preco } = rascunho.valor ?? FORM_VAZIO;
+  const alterar = (mudanca: Partial<FormIngrediente>) => rascunho.setValor((f) => (f ? { ...f, ...mudanca } : f));
+  const setNome = (nome: string) => alterar({ nome });
+  const setChave = (chave: string) => alterar({ chave });
+  const setQuantidade = (quantidade: string) => alterar({ quantidade });
+  const setPreco = (preco: string) => alterar({ preco });
 
   const mapa = mapaMedidas(medidas);
   const ref = lerChaveUnidade(chave, mapa);
@@ -57,6 +84,7 @@ export function IngredienteFormPage() {
     try {
       if (editando) await api.ingredientes.atualizar(Number(id), dados);
       else await api.ingredientes.criar(dados);
+      apagarRascunho(chaveRascunho);
       navigate('/ingredientes');
     } catch (e) {
       setErro((e as Error).message);
@@ -64,7 +92,7 @@ export function IngredienteFormPage() {
     }
   }
 
-  if (carregando) return <Carregando />;
+  if (carregando || (base && !rascunho.valor)) return <Carregando />;
 
   return (
     <>
@@ -80,6 +108,7 @@ export function IngredienteFormPage() {
 
       <form className="card form estreito" onSubmit={salvar}>
         {erro && <Alerta>{erro}</Alerta>}
+        {editando && rascunho.alterado && <AvisoRascunho onDescartar={rascunho.descartar} />}
         {original && original.usado_em > 0 && (
           <Alerta tipo="info">
             Este ingrediente é usado em {original.usado_em} receita(s). Alterar o preço atualiza o valor de todas elas.
@@ -137,9 +166,16 @@ export function IngredienteFormPage() {
         )}
 
         <div className="form-acoes">
-          <Link to="/ingredientes" className="btn btn-secundario">
-            Cancelar
-          </Link>
+          {!editando && (
+            <BotaoLimpar
+              compacto
+              onLimpar={() => {
+                rascunho.descartar();
+                setErro(null);
+              }}
+              desabilitado={!rascunho.alterado}
+            />
+          )}
           <button type="submit" className="btn btn-primario" disabled={salvando}>
             <Save size={18} /> {salvando ? 'Salvando...' : 'Salvar ingrediente'}
           </button>

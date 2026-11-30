@@ -1,3 +1,4 @@
+import { montarCatalogo } from './precificacao';
 import type {
   Configuracoes,
   Gasto,
@@ -84,13 +85,16 @@ export function mapaMedidas(lista: Medida[]): Map<number, Medida> {
   return new Map(lista.map((m) => [m.id, m]));
 }
 
-/** Tudo o que é necessário para calcular preços de receitas. */
+/** Tudo o que é necessário para calcular preços de receitas (inclusive o custo dos preparos). */
 export async function carregarDadosDePreco() {
-  const [ingredientes, gastos, configuracoes, listaMedidas] = await Promise.all([
+  const [ingredientes, receitas, gastos, configuracoes, listaMedidas] = await Promise.all([
     api.ingredientes.listar(),
+    api.receitas.listar(),
     api.gastos.listar(),
     api.configuracoes.obter(),
     api.medidas.listar(),
   ]);
-  return { ingredientes, gastos, configuracoes, listaMedidas, medidas: mapaMedidas(listaMedidas) };
+  const medidas = mapaMedidas(listaMedidas);
+  const catalogo = montarCatalogo(ingredientes, receitas, medidas);
+  return { ingredientes, receitas, gastos, configuracoes, listaMedidas, medidas, catalogo };
 }
