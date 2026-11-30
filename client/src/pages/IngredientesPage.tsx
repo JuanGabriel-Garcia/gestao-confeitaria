@@ -53,7 +53,7 @@ export function IngredientesPage() {
     <>
       <Cabecalho
         titulo="Ingredientes"
-        descricao="Cadastre o preço de cada ingrediente pela sua medida padrão. Ao alterar um preço, todas as receitas são recalculadas automaticamente."
+        descricao="Preço de cada ingrediente pela medida padrão de compra. Ao alterar um preço, todas as receitas são recalculadas automaticamente."
         acoes={
           <Link to="/ingredientes/novo" className="btn btn-primario">
             <Plus size={18} /> Novo ingrediente
@@ -69,7 +69,7 @@ export function IngredientesPage() {
         <EstadoVazio
           icone={<Wheat size={28} />}
           titulo="Nenhum ingrediente cadastrado"
-          texto="Comece cadastrando os ingredientes que você usa, com a medida e o preço que você paga."
+          texto="Cadastre os ingredientes com a medida de compra e o preço pago."
           acao={
             <Link to="/ingredientes/novo" className="btn btn-primario">
               <Plus size={18} /> Cadastrar primeiro ingrediente

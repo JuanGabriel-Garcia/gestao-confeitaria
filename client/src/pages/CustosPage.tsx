@@ -108,7 +108,7 @@ export function CustosPage() {
       titulo: 'Excluir gasto geral?',
       mensagem: (
         <>
-          O gasto <strong>{gasto.nome}</strong> será removido e deixará de entrar no custo das receitas. Se quiser apenas
+          O gasto <strong>{gasto.nome}</strong> será removido e deixará de entrar no custo das receitas. Para apenas
           pausá-lo, use o botão "Ativo".
         </>
       ),

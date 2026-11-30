@@ -100,7 +100,7 @@ export function VariacaoCusto({ receita, ingredientes, receitas, historico, medi
       )}
 
       <p className="dica card-espaco">
-        Compara só o custo dos ingredientes e preparos (sem gastos gerais e margem), com os preços de cada data.
+        Compara apenas o custo dos ingredientes e preparos (sem gastos gerais e margem), com os preços de cada data.
         {historicoCurto && inicio && (
           <>
             {' '}O histórico de preços começa em <strong>{formatarData(inicio.toISOString())}</strong>: para datas

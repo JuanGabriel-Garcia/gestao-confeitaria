@@ -43,8 +43,8 @@ export function ResumoPreparo({ custo, rendimento, unidade }: Props) {
         </div>
       )}
       <p className="dica">
-        {rendimento > 0 && `Rende ${formatarNumero(rendimento, 3)} ${unidade}. `}Preparos não têm margem nem gastos gerais: eles entram pelo
-        custo nas receitas que os usam, e a margem é aplicada lá.
+        {rendimento > 0 && `Rende ${formatarNumero(rendimento, 3)} ${unidade}. `}Preparos não têm margem nem gastos gerais: o custo entra nas
+        receitas que os usam, onde a margem é aplicada.
       </p>
     </div>
   );

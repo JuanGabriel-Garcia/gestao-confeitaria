@@ -105,7 +105,7 @@ export function IngredienteFormPage() {
     <>
       <Cabecalho
         titulo={editando ? 'Editar ingrediente' : 'Novo ingrediente'}
-        descricao="Informe a medida que você compra e quanto paga por ela. Ex.: Farinha de trigo, 1 kg, R$ 6,50 ou Creme de leite, 1 cx (200 g), R$ 3,90."
+        descricao="Informe a medida de compra e o preço pago por ela. Ex.: Farinha de trigo, 1 kg, R$ 6,50 ou Creme de leite, 1 cx (200 g), R$ 3,90."
         acoes={
           <Link to="/ingredientes" className="btn btn-secundario">
             <ArrowLeft size={18} /> Voltar
@@ -127,7 +127,7 @@ export function IngredienteFormPage() {
         </Campo>
 
         <div className="grade-3">
-          <Campo rotulo="Quantidade padrão" htmlFor="quantidade" dica="Quantas unidades da medida você compra">
+          <Campo rotulo="Quantidade padrão" htmlFor="quantidade" dica="Quantidade comprada na medida escolhida">
             <input id="quantidade" inputMode="decimal" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} placeholder="1" />
           </Campo>
           <div className="campo">

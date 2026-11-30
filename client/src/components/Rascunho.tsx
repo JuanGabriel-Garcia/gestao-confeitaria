@@ -59,7 +59,7 @@ export function AvisoRascunho({ onDescartar }: { onDescartar: () => void }) {
     <Alerta tipo="info">
       <div className="aviso-rascunho">
         <span>
-          Há alterações <strong>ainda não salvas</strong>. Elas ficam guardadas mesmo se você trocar de tela.
+          Há alterações <strong>ainda não salvas</strong>. Elas ficam guardadas ao trocar de tela.
         </span>
         <button type="button" className="btn-link" onClick={descartar}>
           <Undo2 size={15} /> Descartar alterações

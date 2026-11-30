@@ -145,7 +145,7 @@ export function MedidasPage() {
             <strong>Exemplos:</strong> Caixa (cx) = 240 ml · Caixa (cx) = 500 ml · Lata (lt) = 395 g · Xícara (xíc) = 120 g ·
             Dúzia (dz) = 12 un
           </p>
-          <p>Você pode ter várias medidas com o mesmo nome e tamanhos diferentes.</p>
+          <p>É possível ter várias medidas com o mesmo nome e tamanhos diferentes.</p>
         </div>
 
         <div className="tabela-container">

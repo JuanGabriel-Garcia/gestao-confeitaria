@@ -30,7 +30,7 @@ export function PreparosPage() {
     <>
       <Cabecalho
         titulo="Preparos"
-        descricao="Massas, recheios, coberturas e outras bases feitas em fornadas. Use-os nas receitas pela quantidade (g, ml...) e o custo entra proporcionalmente."
+        descricao="Massas, recheios, coberturas e outras bases feitas em fornadas. São usados nas receitas pela quantidade (g, ml...), com custo proporcional."
         acoes={
           <Link to="/preparos/novo" className="btn btn-primario">
             <Plus size={18} /> Novo preparo
@@ -45,7 +45,7 @@ export function PreparosPage() {
         <EstadoVazio
           icone={<CookingPot size={28} />}
           titulo="Nenhum preparo cadastrado"
-          texto="Cadastre a massa ou o recheio que vocês fazem em fornadas, com quanto cada fornada rende. Depois é só usar uma parte dele nas receitas."
+          texto="Cadastre massas e recheios feitos em fornadas, com o rendimento de cada fornada, para usá-los em parte nas receitas."
           acao={
             <Link to="/preparos/novo" className="btn btn-primario">
               <Plus size={18} /> Criar preparo

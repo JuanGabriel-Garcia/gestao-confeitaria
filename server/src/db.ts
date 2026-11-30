@@ -8,7 +8,7 @@ pg.types.setTypeParser(pg.types.builtins.NUMERIC, (valor) => parseFloat(valor));
 if (!process.env.DATABASE_URL) {
   console.error(
     '\n[ERRO] A variável DATABASE_URL não foi definida.\n' +
-      'Copie o arquivo server/.env.example para server/.env e preencha os dados do seu banco.\n' +
+      'Copie o arquivo server/.env.example para server/.env e preencha os dados do banco.\n' +
       'Veja o passo a passo em GUIA_BANCO_DE_DADOS.md\n',
   );
   process.exit(1);

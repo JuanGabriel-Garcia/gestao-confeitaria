@@ -134,7 +134,7 @@ export function ReceitaFormPage({ preparo: preparoNaRota = false }: { preparo?: 
 
       {semIngredientes && (
         <Alerta tipo="info">
-          Você ainda não tem ingredientes cadastrados. <Link to="/ingredientes/novo">Cadastre um ingrediente</Link> antes de
+          Nenhum ingrediente cadastrado. <Link to="/ingredientes/novo">Cadastre um ingrediente</Link> antes de
           montar {preparo ? 'o preparo' : 'a receita'}.
         </Alerta>
       )}

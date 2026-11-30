@@ -26,7 +26,7 @@ export function DadosReceita({ form, alterar, preparo }: Props) {
 
       {preparo ? (
         <div className="grade-3">
-          <Campo rotulo="Rendimento" htmlFor="rendimento" dica="Quanto uma fornada rende de verdade">
+          <Campo rotulo="Rendimento" htmlFor="rendimento" dica="Rendimento real de uma fornada">
             <input
               id="rendimento"
               inputMode="decimal"

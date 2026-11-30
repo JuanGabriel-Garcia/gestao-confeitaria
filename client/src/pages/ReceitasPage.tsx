@@ -65,8 +65,8 @@ export function ReceitasPage() {
           titulo="Nenhuma receita cadastrada"
           texto={
             dados.ingredientes.length === 0
-              ? 'Primeiro cadastre seus ingredientes, depois monte as receitas com eles.'
-              : 'Monte sua primeira receita escolhendo os ingredientes cadastrados.'
+              ? 'Cadastre os ingredientes antes de montar as receitas.'
+              : 'Monte uma receita a partir dos ingredientes cadastrados.'
           }
           acao={
             dados.ingredientes.length === 0 ? (
