@@ -34,17 +34,86 @@ Quando o preço de um ingrediente, um gasto geral ou a margem muda, **todas as r
 
 ## Como rodar
 
-Pré-requisitos: **Node.js 18+** e **PostgreSQL**.
+Passo a passo para rodar o sistema num computador novo, do zero.
 
-1. Crie o banco e configure `server/.env`. O passo a passo está em [GUIA_BANCO_DE_DADOS.md](GUIA_BANCO_DE_DADOS.md).
-2. Na pasta do projeto:
+### 1. Instale os programas necessários
 
-   ```powershell
-   npm install
-   npm run dev
-   ```
+| Programa        | Para quê                                  | Onde baixar                                    |
+| --------------- | ----------------------------------------- | ---------------------------------------------- |
+| **Git**         | Baixar o projeto                          | https://git-scm.com/downloads                  |
+| **Node.js 18+** | Rodar a API e o site                      | https://nodejs.org (escolha a versão **LTS**)  |
 
-3. Abra **http://localhost:5173**.
+E, para o banco de dados, **um** destes dois:
+
+| Programa           | Como funciona                                          | Onde baixar                                     |
+| ------------------ | ------------------------------------------------------ | ----------------------------------------------- |
+| **Docker Desktop** | PostgreSQL pronto num contêiner, sem configurar nada   | https://www.docker.com/products/docker-desktop  |
+| **PostgreSQL**     | Instalado direto no computador                         | https://www.postgresql.org/download             |
+
+Para conferir se deu certo, abra um terminal novo e rode:
+
+```bash
+git --version
+node -v      # deve mostrar v18 ou maior
+```
+
+### 2. Baixe o projeto
+
+```bash
+git clone https://github.com/JuanGabriel-Garcia/gestao-confeitaria.git
+cd gestao-confeitaria
+npm install
+```
+
+### 3. Prepare o banco de dados
+
+Escolha **um** dos caminhos.
+
+**Opção A: Docker (recomendado se você tem o Docker Desktop)**
+
+Com o Docker Desktop aberto, na pasta do projeto:
+
+```bash
+docker compose up -d
+```
+
+Isso cria um PostgreSQL já com usuário, senha e banco `confeitaria`, na porta **5433**.
+Depois crie o arquivo de configuração copiando o modelo:
+
+```bash
+# Windows (PowerShell)
+Copy-Item server\.env.example server\.env
+# Mac / Linux
+cp server/.env.example server/.env
+```
+
+Abra `server/.env` e deixe a linha do banco assim:
+
+```env
+DATABASE_URL=postgresql://confeitaria:confeitaria@localhost:5433/confeitaria
+```
+
+**Opção B: PostgreSQL instalado no computador**
+
+Instale o PostgreSQL, crie um usuário e um banco e configure o `server/.env`.
+O passo a passo completo está em [GUIA_BANCO_DE_DADOS.md](GUIA_BANCO_DE_DADOS.md).
+
+### 4. Rode o sistema
+
+Na pasta do projeto:
+
+```bash
+npm run dev
+```
+
+Abra **http://localhost:5173** no navegador.
+
+As tabelas são criadas automaticamente na primeira vez. O banco começa **vazio**: ingredientes, receitas e gastos são cadastrados pelo próprio site.
+Para parar o sistema, aperte `Ctrl + C` no terminal. Para rodar de novo outro dia, basta `npm run dev` (e, na Opção A, o Docker Desktop aberto).
+
+Se algo der errado, veja a seção **Problemas comuns** do [GUIA_BANCO_DE_DADOS.md](GUIA_BANCO_DE_DADOS.md#problemas-comuns).
+
+### Comandos
 
 | Comando           | O que faz                                           |
 | ----------------- | --------------------------------------------------- |
