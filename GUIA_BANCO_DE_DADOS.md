@@ -153,6 +153,7 @@ O arquivo [server/db/schema.sql](server/db/schema.sql) contém a estrutura compl
 | `receita_ingredientes` | Quais ingredientes **ou preparos** cada receita usa e em que quantidade.       |
 | `gastos_gerais`        | Água, luz, gás etc. Valor fixo (R$) por receita ou percentual (%).             |
 | `configuracoes`        | Margem de lucro padrão (começa em 30%).                                        |
+| `ingrediente_precos`   | Histórico de preços: uma linha a cada mudança de preço ou embalagem de um ingrediente, com o custo por g/ml/un da época. |
 
 O banco começa **vazio**: ingredientes, receitas e gastos são cadastrados pelo próprio site.
 Rodar `npm run db:init` de novo é seguro: ele só cria o que falta e nunca apaga dados.

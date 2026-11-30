@@ -9,6 +9,7 @@ import type {
   MedidaInput,
   Receita,
   ReceitaInput,
+  RegistroPreco,
 } from './types';
 
 async function requisicao<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
@@ -47,6 +48,10 @@ export const api = {
     atualizar: (id: number, dados: IngredienteInput) =>
       requisicao<Ingrediente>(`/ingredientes/${id}`, { method: 'PUT', body: json(dados) }),
     excluir: (id: number) => requisicao<void>(`/ingredientes/${id}`, { method: 'DELETE' }),
+    /** Histórico de preços de um ingrediente (mais recente primeiro) */
+    precos: (id: number) => requisicao<RegistroPreco[]>(`/ingredientes/${id}/precos`),
+    /** Histórico de preços de todos os ingredientes */
+    historico: () => requisicao<RegistroPreco[]>('/ingredientes/precos'),
   },
 
   receitas: {

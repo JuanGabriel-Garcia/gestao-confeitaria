@@ -1,13 +1,14 @@
 import { ArrowLeft, Save } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { HistoricoPrecos } from '../components/HistoricoPrecos';
 import { AvisoRascunho, BotaoLimpar } from '../components/Rascunho';
 import { Alerta, Cabecalho, Campo, Carregando } from '../components/ui';
 import { apagarRascunho, useRascunho } from '../hooks/useRascunho';
 import { api, mapaMedidas } from '../lib/api';
 import { formatarMoedaPrecisa, lerDecimal, paraCampo } from '../lib/formato';
 import { custoPorUnidadeBase } from '../lib/precificacao';
-import type { Ingrediente, Medida } from '../lib/types';
+import type { Ingrediente, Medida, RegistroPreco } from '../lib/types';
 import { chaveUnidade, lerChaveUnidade, opcoesUnidade, unidadeBase } from '../lib/unidades';
 
 interface FormIngrediente {
@@ -27,14 +28,20 @@ export function IngredienteFormPage() {
 
   const [medidas, setMedidas] = useState<Medida[]>([]);
   const [original, setOriginal] = useState<Ingrediente | null>(null);
+  const [historico, setHistorico] = useState<RegistroPreco[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.medidas.listar(), editando ? api.ingredientes.obter(Number(id)) : Promise.resolve(null)])
-      .then(([listaMedidas, ing]) => {
+    Promise.all([
+      api.medidas.listar(),
+      editando ? api.ingredientes.obter(Number(id)) : Promise.resolve(null),
+      editando ? api.ingredientes.precos(Number(id)) : Promise.resolve([]),
+    ])
+      .then(([listaMedidas, ing, precos]) => {
         setMedidas(listaMedidas);
+        setHistorico(precos);
         if (ing) setOriginal(ing);
       })
       .catch((e: Error) => setErro(e.message))
@@ -181,6 +188,8 @@ export function IngredienteFormPage() {
           </button>
         </div>
       </form>
+
+      {editando && historico.length > 0 && <HistoricoPrecos registros={historico} medidas={mapa} />}
     </>
   );
 }

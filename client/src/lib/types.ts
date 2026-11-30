@@ -35,6 +35,23 @@ export interface Ingrediente {
   /** Em quantas receitas o ingrediente é usado */
   usado_em: number;
   atualizado_em: string;
+  /** Quando o preço mudou pela última vez */
+  preco_alterado_em: string | null;
+  /** Custo por g/ml/un antes do último reajuste (null se nunca foi reajustado) */
+  custo_base_anterior: number | null;
+}
+
+/** Um registro do histórico de preços de um ingrediente. */
+export interface RegistroPreco {
+  id: number;
+  ingrediente_id: number;
+  preco: number;
+  quantidade_padrao: number;
+  unidade: Unidade;
+  medida_id: number | null;
+  /** R$ por g, ml ou un nessa data */
+  custo_base: number;
+  registrado_em: string;
 }
 
 export type IngredienteInput = Pick<Ingrediente, 'nome' | 'unidade' | 'medida_id' | 'quantidade_padrao' | 'preco'>;

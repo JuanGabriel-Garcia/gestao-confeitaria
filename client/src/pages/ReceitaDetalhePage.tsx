@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ResumoPreco } from '../components/ResumoPreco';
 import { ResumoPreparo } from '../components/ResumoPreparo';
+import { VariacaoCusto } from '../components/VariacaoCusto';
 import { useConfirmar } from '../components/Confirmacao';
 import { Alerta, BadgeCategoria, Cabecalho, Carregando } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
@@ -19,8 +20,12 @@ export function ReceitaDetalhePage() {
   const confirmar = useConfirmar();
 
   const { dados, erro, carregando } = useCarregar(async () => {
-    const [receita, base] = await Promise.all([api.receitas.obter(Number(id)), carregarDadosDePreco()]);
-    return { receita, ...base };
+    const [receita, base, historico] = await Promise.all([
+      api.receitas.obter(Number(id)),
+      carregarDadosDePreco(),
+      api.ingredientes.historico(),
+    ]);
+    return { receita, ...base, historico };
   }, [id]);
 
   const preco = useMemo(() => {
@@ -126,6 +131,14 @@ export function ReceitaDetalhePage() {
               </table>
             </div>
           </div>
+
+          <VariacaoCusto
+            receita={receita}
+            ingredientes={dados.ingredientes}
+            receitas={dados.receitas}
+            historico={dados.historico}
+            medidas={medidas}
+          />
 
           {preparo && (
             <div className="card">

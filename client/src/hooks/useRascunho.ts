@@ -63,3 +63,22 @@ export function useRascunho<T>(chave: string, base: T | null) {
 
   return { valor, setValor, alterado, descartar };
 }
+
+/**
+ * Edição direta numa linha de tabela (o lápis em Medidas e Gastos gerais), guardada no navegador:
+ * ao voltar para a tela, a mesma linha continua em edição com o que foi digitado.
+ */
+export function useEdicaoEmLinha<T>(chave: string, vazio: T) {
+  const base = { id: null as number | null, valores: vazio };
+  const { valor, setValor } = useRascunho(chave, base);
+  const atual = valor ?? base;
+  return {
+    editandoId: atual.id,
+    edicao: atual.valores,
+    /** Abre a linha para edição com os valores salvos */
+    iniciar: (id: number, valores: T) => setValor({ id, valores }),
+    setEdicao: (valores: T) => setValor((v) => ({ id: v?.id ?? null, valores })),
+    /** Fecha a edição (salvou ou cancelou) e apaga o rascunho */
+    fechar: () => setValor(base),
+  };
+}

@@ -18,7 +18,8 @@ beforeAll(async () => {
 beforeEach(async () => {
   await pool.query(
     `TRUNCATE ${ESQUEMA_TESTE}.receita_ingredientes, ${ESQUEMA_TESTE}.receitas, ${ESQUEMA_TESTE}.ingredientes,
-              ${ESQUEMA_TESTE}.medidas, ${ESQUEMA_TESTE}.gastos_gerais, ${ESQUEMA_TESTE}.configuracoes
+              ${ESQUEMA_TESTE}.medidas, ${ESQUEMA_TESTE}.gastos_gerais, ${ESQUEMA_TESTE}.configuracoes,
+              ${ESQUEMA_TESTE}.ingrediente_precos
      RESTART IDENTITY CASCADE`,
   );
   await pool.query(`INSERT INTO ${ESQUEMA_TESTE}.configuracoes (chave, valor) VALUES ('margem_lucro', '30')`);

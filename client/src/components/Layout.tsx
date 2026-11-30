@@ -67,7 +67,8 @@ export function Layout() {
         </nav>
       </aside>
 
-      <main className="conteudo">
+      {/* tabIndex -1: clicar na tela coloca o foco nela, e aí ↑/↓ rolam a página em vez de andar no menu */}
+      <main className="conteudo" tabIndex={-1}>
         {semBanco && (
           <div className="alerta alerta-erro faixa">
             <strong>Sem conexão com o banco de dados.</strong> Verifique se a API está rodando e se o arquivo{' '}

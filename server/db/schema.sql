@@ -88,3 +88,29 @@ CREATE TABLE IF NOT EXISTS configuracoes (
 -- Margem de lucro padrão: 30%
 INSERT INTO configuracoes (chave, valor) VALUES ('margem_lucro', '30')
 ON CONFLICT (chave) DO NOTHING;
+
+-- Histórico de preços dos ingredientes: uma linha a cada mudança de preço, quantidade ou medida.
+--   custo_base = R$ por g, ml ou un no momento do registro (já convertido de kg, l ou medida
+--   personalizada), para o histórico continuar certo mesmo se a medida mudar depois.
+CREATE TABLE IF NOT EXISTS ingrediente_precos (
+  id                SERIAL PRIMARY KEY,
+  ingrediente_id    INTEGER       NOT NULL REFERENCES ingredientes(id) ON DELETE CASCADE,
+  preco             NUMERIC(12,2) NOT NULL,
+  quantidade_padrao NUMERIC(12,3) NOT NULL,
+  unidade           VARCHAR(5)    NOT NULL,
+  medida_id         INTEGER       REFERENCES medidas(id) ON DELETE SET NULL,
+  custo_base        NUMERIC(18,8) NOT NULL,
+  registrado_em     TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ingrediente_precos_ingrediente ON ingrediente_precos(ingrediente_id, registrado_em);
+
+-- Ingredientes cadastrados antes do histórico existir: o preço atual vira o primeiro registro
+INSERT INTO ingrediente_precos (ingrediente_id, preco, quantidade_padrao, unidade, medida_id, custo_base, registrado_em)
+SELECT i.id, i.preco, i.quantidade_padrao, i.unidade, i.medida_id,
+       (i.preco / (i.quantidade_padrao * COALESCE(m.quantidade, 1)
+                   * CASE COALESCE(m.unidade, i.unidade) WHEN 'kg' THEN 1000 WHEN 'l' THEN 1000 ELSE 1 END))::NUMERIC(18,8),
+       i.atualizado_em
+  FROM ingredientes i
+  LEFT JOIN medidas m ON m.id = i.medida_id
+ WHERE NOT EXISTS (SELECT 1 FROM ingrediente_precos p WHERE p.ingrediente_id = i.id);

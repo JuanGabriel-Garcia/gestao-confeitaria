@@ -9,7 +9,8 @@
  *                                que já passa para o próximo campo
  *
  * Menu lateral:
- *   Seta ↑ / ↓     → sobe e desce no menu (fora dos campos de formulário)
+ *   Seta ↑ / ↓     → sobe e desce no menu (com o foco no menu ou em lugar nenhum);
+ *                    com o foco na tela (depois de clicar nela), rolam a página normalmente
  *   Enter          → abre a tela escolhida e já coloca o cursor no primeiro campo
  *   Seta →         → entra na tela atual sem trocar de tela
  *   Esc, ou ← no primeiro campo → volta para o menu
@@ -175,8 +176,9 @@ function aoTeclar(e: KeyboardEvent) {
   const el = e.target as Element | null;
   if (!el || el.closest('.modal') || document.querySelector('.modal')) return;
 
-  // Menu lateral: ↑/↓ percorrem o menu (exceto dentro de campos, onde ↑/↓ têm outro uso)
-  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.shiftKey && !ehCampo(el)) {
+  // Menu lateral: ↑/↓ percorrem o menu. Dentro de campos ↑/↓ têm outro uso, e com o foco
+  // na tela (clicou nela, ou está num botão dela) ↑/↓ rolam a página
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.shiftKey && !ehCampo(el) && !el.closest('.conteudo')) {
     if (moverNoMenu(el, e.key === 'ArrowDown' ? 1 : -1)) e.preventDefault();
     return;
   }

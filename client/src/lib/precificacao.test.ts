@@ -13,7 +13,7 @@ import type { Gasto, Ingrediente, ItemReceita, Medida, Receita, Unidade } from '
 // ---------- Dados de exemplo ----------
 
 function ingrediente(id: number, nome: string, quantidade_padrao: number, unidade: Unidade, preco: number, medida_id: number | null = null): Ingrediente {
-  return { id, nome, unidade, medida_id, quantidade_padrao, preco, usado_em: 0, atualizado_em: '' };
+  return { id, nome, unidade, medida_id, quantidade_padrao, preco, usado_em: 0, atualizado_em: '', preco_alterado_em: null, custo_base_anterior: null };
 }
 
 const CAIXA: Medida = { id: 1, nome: 'Caixa', sigla: 'cx', quantidade: 240, unidade: 'ml', usado_em: 0 };

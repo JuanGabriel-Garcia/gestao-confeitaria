@@ -2,7 +2,7 @@ import { Check, Pencil, Plus, Ruler, Trash2, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useConfirmar } from '../components/Confirmacao';
 import { BotaoLimpar } from '../components/Rascunho';
-import { useRascunho } from '../hooks/useRascunho';
+import { useEdicaoEmLinha, useRascunho } from '../hooks/useRascunho';
 import { Alerta, Cabecalho, Carregando } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
 import { api } from '../lib/api';
@@ -55,11 +55,20 @@ function CamposMedida({ valor, onChange, autoFocus, form }: { valor: Rascunho; o
 export function MedidasPage() {
   const { dados, setDados, erro, carregando } = useCarregar(api.medidas.listar);
   // A linha de nova medida fica guardada no navegador ao trocar de tela
-  const { valor: novoSalvo, setValor: setNovoSalvo, alterado: novoAlterado, descartar: limparNovo } = useRascunho<Rascunho>('medida:nova', vazio);
-  const novo = novoSalvo ?? vazio;
+  // A unidade da última medida adicionada fica escolhida para a próxima (cadastro em sequência),
+  // sem contar como "campo preenchido"
+  const [ultimaUnidade, setUltimaUnidade] = useState<Unidade>(vazio.unidade);
+  const novaVazia = { ...vazio, unidade: ultimaUnidade };
+  const {
+    valor: novoSalvo,
+    setValor: setNovoSalvo,
+    alterado: novoAlterado,
+    descartar: limparNovo,
+  } = useRascunho<Rascunho>('medida:nova', novaVazia);
+  const novo = novoSalvo ?? novaVazia;
   const setNovo = (r: Rascunho) => setNovoSalvo(r);
-  const [editandoId, setEditandoId] = useState<number | null>(null);
-  const [edicao, setEdicao] = useState<Rascunho>(vazio);
+  // Edição pelo lápis também fica guardada ao trocar de tela
+  const { editandoId, edicao, setEdicao, iniciar, fechar } = useEdicaoEmLinha<Rascunho>('medida:edicao', vazio);
   const [erroAcao, setErroAcao] = useState<string | null>(null);
   const confirmar = useConfirmar();
 
@@ -74,6 +83,7 @@ export function MedidasPage() {
     try {
       const medida = await api.medidas.criar(dadosMedida);
       setDados((atual) => ordenar([...(atual ?? []), medida]));
+      setUltimaUnidade(novo.unidade);
       setNovo({ ...vazio, unidade: novo.unidade });
       document.querySelector<HTMLInputElement>('input[form="form-nova-medida"]')?.focus();
     } catch (e) {
@@ -88,7 +98,7 @@ export function MedidasPage() {
     try {
       const medida = await api.medidas.atualizar(id, dadosMedida);
       setDados((atual) => ordenar((atual ?? []).map((m) => (m.id === id ? medida : m))));
-      setEditandoId(null);
+      fechar();
     } catch (e) {
       setErroAcao((e as Error).message);
     }
@@ -161,7 +171,7 @@ export function MedidasPage() {
                       <button type="button" className="btn-icone sucesso" title="Salvar" data-navegavel onClick={() => salvarEdicao(medida.id)}>
                         <Check size={16} />
                       </button>
-                      <button type="button" className="btn-icone" title="Cancelar" onClick={() => setEditandoId(null)}>
+                      <button type="button" className="btn-icone" title="Cancelar" onClick={fechar}>
                         <X size={16} />
                       </button>
                     </td>
@@ -180,8 +190,7 @@ export function MedidasPage() {
                         className="btn-icone"
                         title="Editar"
                         onClick={() => {
-                          setEditandoId(medida.id);
-                          setEdicao({ nome: medida.nome, sigla: medida.sigla, quantidade: paraCampo(medida.quantidade), unidade: medida.unidade });
+                          iniciar(medida.id, { nome: medida.nome, sigla: medida.sigla, quantidade: paraCampo(medida.quantidade), unidade: medida.unidade });
                         }}
                       >
                         <Pencil size={16} />

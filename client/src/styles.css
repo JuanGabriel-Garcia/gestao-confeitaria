@@ -335,7 +335,8 @@ code {
   gap: 18px;
 }
 
-.form.estreito {
+.form.estreito,
+.card.estreito {
   max-width: 720px;
 }
 
@@ -1131,4 +1132,72 @@ textarea {
 a:focus-visible {
   outline: 3px solid var(--rosa-700);
   outline-offset: 2px;
+}
+
+/* ---------- Histórico de preços ---------- */
+.variacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+/* Custo subiu: ruim para a margem */
+.variacao.subiu {
+  color: var(--vermelho);
+}
+
+.variacao.caiu {
+  color: var(--verde);
+}
+
+.card-espaco {
+  margin-top: 20px;
+}
+
+.periodos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.periodos h2 {
+  margin: 0;
+}
+
+.comparacao {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.comparacao > div {
+  background: var(--superficie-2);
+  border-radius: var(--raio-sm);
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+}
+
+.comparacao span {
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+
+.comparacao strong {
+  font-size: 1.05rem;
+}
+
+.comparacao .variacao {
+  font-size: 1.05rem;
+}
+
+/* A área da tela recebe foco ao ser clicada (para as setas rolarem a página), sem contorno */
+.conteudo:focus {
+  outline: none;
 }

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { pool, transacao } from '../db.js';
+import { registrarPrecosDaMedida } from '../historicoPrecos.js';
 import { corpo, HttpError, id, numero, opcao, texto, UNIDADES, unidadesCompativeis, type Unidade } from '../validacao.js';
 
 export const medidasRouter = Router();
@@ -71,6 +72,8 @@ medidasRouter.put('/:id', async (req, res) => {
     // Mantém a unidade básica sincronizada onde a medida é usada
     await client.query('UPDATE ingredientes SET unidade = $1 WHERE medida_id = $2', [m.unidade, medidaId]);
     await client.query('UPDATE receita_ingredientes SET unidade = $1 WHERE medida_id = $2', [m.unidade, medidaId]);
+    // Mudar o tamanho da medida muda o custo por g/ml dos ingredientes comprados nela
+    await registrarPrecosDaMedida(client, medidaId);
   });
 
   res.json(await buscar(medidaId));

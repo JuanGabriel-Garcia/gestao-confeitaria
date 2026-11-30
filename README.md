@@ -40,8 +40,9 @@ na receita final   = 500 g de massa × R$ 0,02 = R$ 10,00
 - **Medidas:** cadastro de medidas personalizadas (caixa, lata, xícara...) com quanto cada uma equivale. Podem existir várias com o mesmo nome e tamanhos diferentes.
 - **Gastos gerais:** água, luz, gás etc., como valor fixo por receita ou percentual. Podem ser ativados e desativados.
 - **Margem de lucro:** padrão global (30%) editável, com opção de margem personalizada por receita.
+- **Histórico de preços:** cada mudança de preço de um ingrediente fica registrada. A lista de ingredientes mostra o último reajuste (em %), a edição do ingrediente mostra o histórico completo, e cada receita mostra quanto o custo dos ingredientes mudou em 30 dias, 90 dias, 6 meses ou 1 ano, e o que mais pesou.
 - **Uso só pelo teclado:** **Enter** passa para o próximo campo (Shift+Enter volta) em vez de salvar; numa lista, Enter abre a lista, as setas escolhem e Enter confirma e avança. **Setas ← / →** voltam e avançam um campo (num texto, quando o cursor está na ponta). O último passo é o botão de salvar: com ele em foco, Enter salva.
-- **Menu pelo teclado:** **↑ / ↓** percorrem o menu lateral e **Enter** abre a tela escolhida com o cursor já no primeiro campo. **Esc** (ou **←** no primeiro campo) volta para o menu.
+- **Menu pelo teclado:** **↑ / ↓** percorrem o menu lateral e **Enter** abre a tela escolhida com o cursor já no primeiro campo. **Esc** (ou **←** no primeiro campo) volta para o menu. Depois de clicar na tela, **↑ / ↓** rolam a página.
 - **Rascunhos:** o que é digitado nos formulários fica guardado no navegador. Trocar de tela ou recarregar a página não apaga nada. Nas telas de cadastro há o botão **Limpar campos** (com confirmação), e na edição aparece um aviso de alterações não salvas com a opção de descartá-las.
 
 ## Tecnologias
@@ -188,4 +189,6 @@ Os testes da API usam o mesmo banco do `server/.env`, mas num **esquema separado
 | GET / POST             | `/api/gastos`                | Listar / criar gasto geral   |
 | PUT / DELETE           | `/api/gastos/:id`            | Editar / excluir gasto       |
 | GET / PUT              | `/api/configuracoes`         | Ver / alterar margem padrão  |
+| GET                    | `/api/ingredientes/:id/precos` | Histórico de preços de um ingrediente |
+| GET                    | `/api/ingredientes/precos`   | Histórico de preços de todos |
 | GET                    | `/api/health`                | Verifica conexão com o banco |

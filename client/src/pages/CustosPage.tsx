@@ -2,7 +2,7 @@ import { Check, Pencil, Percent, Plus, Save, Trash2, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useConfirmar } from '../components/Confirmacao';
 import { BotaoLimpar } from '../components/Rascunho';
-import { useRascunho } from '../hooks/useRascunho';
+import { useEdicaoEmLinha, useRascunho } from '../hooks/useRascunho';
 import { Alerta, Cabecalho, Campo, Carregando } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
 import { api } from '../lib/api';
@@ -35,8 +35,8 @@ export function CustosPage() {
   const { valor: novoSalvo, setValor: setNovoSalvo, alterado: novoAlterado, descartar: limparNovo } = useRascunho<Rascunho>('gasto:novo', vazio);
   const novo = novoSalvo ?? vazio;
   const setNovo = (r: Rascunho) => setNovoSalvo(r);
-  const [editandoId, setEditandoId] = useState<number | null>(null);
-  const [edicao, setEdicao] = useState<Rascunho>(vazio);
+  // Edição pelo lápis também fica guardada ao trocar de tela
+  const { editandoId, edicao, setEdicao, iniciar, fechar } = useEdicaoEmLinha<Rascunho>('gasto:edicao', vazio);
   const [erroGasto, setErroGasto] = useState<string | null>(null);
   const confirmar = useConfirmar();
 
@@ -88,7 +88,7 @@ export function CustosPage() {
         ativo: gasto.ativo,
       });
       atualizarGastos((g) => g.map((x) => (x.id === gasto.id ? atualizado : x)));
-      setEditandoId(null);
+      fechar();
     } catch (e) {
       setErroGasto((e as Error).message);
     }
@@ -205,7 +205,7 @@ export function CustosPage() {
                         <button type="button" className="btn-icone sucesso" title="Salvar" data-navegavel onClick={() => salvarEdicao(gasto)}>
                           <Check size={16} />
                         </button>
-                        <button type="button" className="btn-icone" title="Cancelar" onClick={() => setEditandoId(null)}>
+                        <button type="button" className="btn-icone" title="Cancelar" onClick={fechar}>
                           <X size={16} />
                         </button>
                       </td>
@@ -229,8 +229,7 @@ export function CustosPage() {
                           className="btn-icone"
                           title="Editar"
                           onClick={() => {
-                            setEditandoId(gasto.id);
-                            setEdicao({ nome: gasto.nome, tipo: gasto.tipo, valor: paraCampo(gasto.valor) });
+                            iniciar(gasto.id, { nome: gasto.nome, tipo: gasto.tipo, valor: paraCampo(gasto.valor) });
                           }}
                         >
                           <Pencil size={16} />

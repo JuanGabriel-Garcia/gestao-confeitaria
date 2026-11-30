@@ -5,8 +5,9 @@ import { useConfirmar } from '../components/Confirmacao';
 import { Alerta, Cabecalho, Carregando, EstadoVazio } from '../components/ui';
 import { useCarregar } from '../hooks/useCarregar';
 import { api, mapaMedidas } from '../lib/api';
-import { formatarData, formatarMoeda, formatarMoedaPrecisa } from '../lib/formato';
+import { formatarMoeda, formatarMoedaPrecisa } from '../lib/formato';
 import { custoPorUnidadeBase } from '../lib/precificacao';
+import { UltimoReajuste } from '../components/Variacao';
 import type { Ingrediente } from '../lib/types';
 import { formatarQuantidade, unidadeBase } from '../lib/unidades';
 
@@ -97,7 +98,7 @@ export function IngredientesPage() {
                   <th className="num">Preço</th>
                   <th className="num">Custo unitário</th>
                   <th className="num">Receitas</th>
-                  <th>Atualizado</th>
+                  <th>Último reajuste</th>
                   <th />
                 </tr>
               </thead>
@@ -111,7 +112,9 @@ export function IngredientesPage() {
                       {formatarMoedaPrecisa(custoPorUnidadeBase(ing, medidas))} / {unidadeBase(ing.unidade)}
                     </td>
                     <td className="num">{ing.usado_em}</td>
-                    <td className="muted">{formatarData(ing.atualizado_em)}</td>
+                    <td>
+                      <UltimoReajuste ingrediente={ing} medidas={medidas} />
+                    </td>
                     <td className="acoes" onClick={(e) => e.stopPropagation()}>
                       <Link to={`/ingredientes/${ing.id}/editar`} className="btn-icone" title="Editar">
                         <Pencil size={16} />
