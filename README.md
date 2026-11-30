@@ -140,6 +140,20 @@ Se algo der errado, veja a seção **Problemas comuns** do [GUIA_BANCO_DE_DADOS.
 | `npm run dev`     | Inicia API (porta 3001) e site (porta 5173)         |
 | `npm run db:init` | Cria as tabelas no banco (também é feito ao iniciar) |
 | `npm run build`   | Gera a versão de produção                           |
+| `npm test`        | Roda os testes automatizados (cálculos e API)       |
+
+## Testes
+
+```bash
+npm test
+```
+
+São dois conjuntos:
+
+- **Cálculos** (`client/src/lib/*.test.ts`): custo dos ingredientes, conversão de unidades e medidas, preparos, gastos gerais, margem e leitura de valores digitados ("7,90", "1.234,56"). Não precisam de banco.
+- **API** (`server/test/`): as regras de cada cadastro (validações, bloqueios de exclusão, preparos, unidades compatíveis) contra o PostgreSQL de verdade.
+
+Os testes da API usam o mesmo banco do `server/.env`, mas num **esquema separado** (`teste_automatizado`), criado no início e apagado no final. Os seus dados não são lidos nem alterados, e há uma trava que interrompe os testes se eles não estiverem nesse esquema.
 
 ## Estrutura
 
