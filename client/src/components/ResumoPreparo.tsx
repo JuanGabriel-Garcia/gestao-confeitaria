@@ -1,6 +1,6 @@
 import { formatarMoeda, formatarMoedaPrecisa, formatarNumero } from '../lib/formato';
 import type { Unidade } from '../lib/types';
-import { UNIDADES, unidadeBase } from '../lib/unidades';
+import { siglaUnidade, UNIDADES, unidadeBase } from '../lib/unidades';
 
 interface Props {
   custo: number;
@@ -43,7 +43,7 @@ export function ResumoPreparo({ custo, rendimento, unidade }: Props) {
         </div>
       )}
       <p className="dica">
-        {rendimento > 0 && `Rende ${formatarNumero(rendimento, 3)} ${unidade}. `}Preparos não têm margem nem gastos gerais: o custo entra nas
+        {rendimento > 0 && `Rende ${formatarNumero(rendimento, 3)} ${siglaUnidade(unidade)}. `}Preparos não têm margem nem gastos gerais: o custo entra nas
         receitas que os usam, onde a margem é aplicada.
       </p>
     </div>

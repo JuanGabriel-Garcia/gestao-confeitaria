@@ -6,6 +6,7 @@ import {
   lerChaveUnidade,
   opcoesUnidade,
   quantidadeBase,
+  siglaUnidade,
   unidadeBase,
   unidadeSugerida,
 } from './unidades';
@@ -90,6 +91,18 @@ describe('texto da quantidade', () => {
   it('mostra a medida personalizada com o tamanho', () => {
     expect(formatarQuantidade(2, { unidade: 'ml', medida_id: caixa.id }, medidas)).toBe('2 cx (240 ml)');
   });
+  it('litro aparece como "L" maiúsculo; as outras unidades não mudam', () => {
+    expect(['g', 'kg', 'ml', 'l', 'un'].map(siglaUnidade)).toEqual(['g', 'kg', 'ml', 'L', 'un']);
+    expect(formatarQuantidade(2, { unidade: 'l', medida_id: null }, medidas)).toBe('2 L');
+    const galao: Medida = { id: 11, nome: 'Galão', sigla: 'gl', quantidade: 5, unidade: 'l', usado_em: 0 };
+    expect(formatarQuantidade(1, { unidade: 'l', medida_id: galao.id }, new Map([[galao.id, galao]]))).toBe('1 gl (5 L)');
+  });
+
+  it('nas opções de unidade, o litro também aparece como "L"', () => {
+    expect(opcoesUnidade([], 'ml').map((o) => o.rotulo)).toEqual(['ml', 'L']);
+    expect(opcoesUnidade([]).find((o) => o.chave === 'l')?.rotulo).toBe('litros (L)');
+  });
+
   it('mostra unidade básica', () => {
     expect(formatarQuantidade(1.5, { unidade: 'kg', medida_id: null }, medidas)).toBe('1,5 kg');
   });

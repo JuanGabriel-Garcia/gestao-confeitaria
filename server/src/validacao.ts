@@ -10,6 +10,11 @@ export class HttpError extends Error {
 export const UNIDADES = ['g', 'kg', 'ml', 'l', 'un'] as const;
 export type Unidade = (typeof UNIDADES)[number];
 
+/** Como a unidade aparece nas mensagens: o litro é "L" maiúsculo (guardado como "l"). */
+export function siglaUnidade(unidade: string): string {
+  return unidade === 'l' ? 'L' : unidade;
+}
+
 const DIMENSAO: Record<Unidade, string> = { g: 'massa', kg: 'massa', ml: 'volume', l: 'volume', un: 'contagem' };
 
 export function unidadesCompativeis(a: Unidade, b: Unidade): boolean {

@@ -106,7 +106,7 @@ ingredientesRouter.put('/:id', async (req, res) => {
     throw new HttpError(
       409,
       'Este ingrediente já é usado em receitas com uma unidade de outro tipo. ' +
-        'Escolha uma unidade compatível (g/kg, ml/l ou un) ou ajuste as receitas antes.',
+        'Escolha uma unidade compatível (g/kg, ml/L ou un) ou ajuste as receitas antes.',
     );
   }
 

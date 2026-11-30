@@ -9,6 +9,7 @@ import {
   idOpcional,
   numero,
   opcao,
+  siglaUnidade,
   texto,
   UNIDADES,
   unidadesCompativeis,
@@ -134,7 +135,7 @@ async function salvarItens(client: PoolClient, receitaId: number, categoria: Cat
     if (!unidadesCompativeis(unidadeOrigem, item.unidade)) {
       throw new HttpError(
         400,
-        `A unidade "${medida ? medida.sigla : item.unidade}" não é compatível com "${nome}" (medido em ${unidadeOrigem}).`,
+        `A unidade "${medida ? medida.sigla : siglaUnidade(item.unidade)}" não é compatível com "${nome}" (medido em ${siglaUnidade(unidadeOrigem)}).`,
       );
     }
     await client.query(
@@ -212,7 +213,7 @@ receitasRouter.put('/:id', async (req, res) => {
         throw new HttpError(
           409,
           `Este preparo é usado nas receitas ${listaNomes(usos)} com uma unidade de outro tipo. ` +
-            'Escolha um rendimento compatível (g/kg, ml/l ou un) ou ajuste as receitas antes.',
+            'Escolha um rendimento compatível (g/kg, ml/L ou un) ou ajuste as receitas antes.',
         );
       }
     }

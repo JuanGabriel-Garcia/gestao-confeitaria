@@ -43,6 +43,11 @@ describe('receitas', () => {
     expect(res.body.erro).toMatch(/não é compatível com "Farinha"/);
   });
 
+  it('a mensagem mostra o litro como "L" maiúsculo', async () => {
+    const res = await api.post('/api/receitas').send(dadosReceita('Pudim', [linhaIngrediente(leite.id, 100, 'g')]));
+    expect(res.body.erro).toBe('A unidade "g" não é compatível com "Leite" (medido em L).');
+  });
+
   it('aceita unidade do mesmo tipo (leite comprado em l, usado em ml)', async () => {
     const r = await criar('/receitas', dadosReceita('Pudim', [linhaIngrediente(leite.id, 300, 'ml')]));
     expect(r.itens[0].unidade).toBe('ml');

@@ -11,7 +11,7 @@ import { api, carregarDadosDePreco } from '../lib/api';
 import { formatarMoeda, formatarNumero } from '../lib/formato';
 import { custoItem, origemDoItem, precificarReceita } from '../lib/precificacao';
 import type { Unidade } from '../lib/types';
-import { formatarQuantidade } from '../lib/unidades';
+import { formatarQuantidade, siglaUnidade } from '../lib/unidades';
 
 export function ReceitaDetalhePage() {
   const { id } = useParams();
@@ -68,7 +68,8 @@ export function ReceitaDetalhePage() {
         descricao={
           <span className="linha-meta">
             <BadgeCategoria categoria={receita.categoria} />
-            Rende {formatarNumero(receita.rendimento, 2)} {receita.unidade_rendimento}
+            Rende {formatarNumero(receita.rendimento, 2)}{' '}
+            {preparo ? siglaUnidade(receita.unidade_rendimento) : receita.unidade_rendimento}
             {receita.margem_lucro !== null && <span className="muted">· margem personalizada</span>}
           </span>
         }

@@ -58,7 +58,7 @@ medidasRouter.put('/:id', async (req, res) => {
     if (emUso.rows.length > 0 && !unidadesCompativeis(atual.rows[0].unidade, m.unidade)) {
       throw new HttpError(
         409,
-        'Esta medida já está em uso. Só é possível trocar para uma unidade do mesmo tipo (g/kg, ml/l ou un).',
+        'Esta medida já está em uso. Só é possível trocar para uma unidade do mesmo tipo (g/kg, ml/L ou un).',
       );
     }
 

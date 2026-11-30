@@ -132,6 +132,20 @@ Abra **http://localhost:5173** no navegador.
 As tabelas são criadas automaticamente na primeira vez. O banco começa **vazio**: ingredientes, receitas e gastos são cadastrados pelo próprio site.
 Para parar o sistema, aperte `Ctrl + C` no terminal. Para rodar de novo outro dia, basta `npm run dev` (e, na Opção A, o Docker Desktop aberto).
 
+#### Tamanho da tela (zoom)
+
+Em monitores grandes, o sistema pode parecer pequeno e sobrar um espaço vazio à direita. O tamanho pode ser ajustado pelo zoom do navegador:
+
+| Como                          | Windows / Linux              | Mac                       |
+| ----------------------------- | ---------------------------- | ------------------------- |
+| Mouse                         | `Ctrl` + rolar a roda        | (use os atalhos abaixo)   |
+| Aumentar                      | `Ctrl` + `+`                 | `Cmd` + `+`               |
+| Diminuir                      | `Ctrl` + `-`                 | `Cmd` + `-`               |
+| Voltar ao tamanho normal      | `Ctrl` + `0`                 | `Cmd` + `0`               |
+
+Também dá para ajustar pelo menu do navegador (no Chrome e no Edge, os três pontinhos no canto superior → **Zoom**).
+O navegador lembra o zoom escolhido para o endereço do sistema, então o ajuste só precisa ser feito uma vez. Em monitores Full HD (1920 px), **125%** costuma deixar a tela bem aproveitada.
+
 Se algo der errado, veja a seção **Problemas comuns** do [GUIA_BANCO_DE_DADOS.md](GUIA_BANCO_DE_DADOS.md#problemas-comuns).
 
 ### Comandos

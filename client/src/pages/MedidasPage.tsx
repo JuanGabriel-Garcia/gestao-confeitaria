@@ -8,7 +8,7 @@ import { useCarregar } from '../hooks/useCarregar';
 import { api } from '../lib/api';
 import { formatarNumero, lerDecimal, paraCampo } from '../lib/formato';
 import type { Medida, MedidaInput, Unidade } from '../lib/types';
-import { LISTA_UNIDADES } from '../lib/unidades';
+import { LISTA_UNIDADES, siglaUnidade } from '../lib/unidades';
 
 interface Rascunho {
   nome: string;
@@ -42,7 +42,7 @@ function CamposMedida({ valor, onChange, autoFocus, form }: { valor: Rascunho; o
           <select value={valor.unidade} onChange={(e) => onChange({ ...valor, unidade: e.target.value as Unidade })} aria-label="Unidade" form={form}>
             {LISTA_UNIDADES.map((u) => (
               <option key={u.sigla} value={u.sigla}>
-                {u.sigla}
+                {siglaUnidade(u.sigla)}
               </option>
             ))}
           </select>
@@ -111,7 +111,7 @@ export function MedidasPage() {
         <>
           A medida{' '}
           <strong>
-            {medida.nome} ({medida.sigla} = {formatarNumero(medida.quantidade)} {medida.unidade})
+            {medida.nome} ({medida.sigla} = {formatarNumero(medida.quantidade)} {siglaUnidade(medida.unidade)})
           </strong>{' '}
           será removida permanentemente.
         </>
@@ -181,7 +181,7 @@ export function MedidasPage() {
                     <td className="forte">{medida.nome}</td>
                     <td>{medida.sigla}</td>
                     <td>
-                      {formatarNumero(medida.quantidade)} {medida.unidade}
+                      {formatarNumero(medida.quantidade)} {siglaUnidade(medida.unidade)}
                     </td>
                     <td className="num">{medida.usado_em}</td>
                     <td className="acoes">

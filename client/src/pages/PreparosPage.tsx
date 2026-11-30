@@ -6,7 +6,7 @@ import { useCarregar } from '../hooks/useCarregar';
 import { carregarDadosDePreco } from '../lib/api';
 import { formatarMoeda, formatarMoedaPrecisa, formatarNumero } from '../lib/formato';
 import { custoPorUnidadeBase } from '../lib/precificacao';
-import { unidadeBase } from '../lib/unidades';
+import { siglaUnidade, unidadeBase } from '../lib/unidades';
 
 export function PreparosPage() {
   const navigate = useNavigate();
@@ -79,7 +79,7 @@ export function PreparosPage() {
                   <tr key={preparo.receita.id} className="clicavel" onClick={() => navigate(`/preparos/${preparo.receita.id}`)}>
                     <td className="forte">{preparo.nome}</td>
                     <td className="num">
-                      {formatarNumero(preparo.quantidade_padrao)} <span className="muted">{preparo.unidade}</span>
+                      {formatarNumero(preparo.quantidade_padrao)} <span className="muted">{siglaUnidade(preparo.unidade)}</span>
                     </td>
                     <td className="num muted">{formatarMoeda(preparo.preco)}</td>
                     <td className="num destaque">
